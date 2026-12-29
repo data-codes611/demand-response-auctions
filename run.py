@@ -81,12 +81,14 @@ def charges():
 
 def benchmarks(measure):
     if measure:
+        run("benchmarks.enumeration")
         run("benchmarks.paired")
         run("benchmarks.separate")
         run("benchmarks.dense")
         run("benchmarks.timing", "--measure")
     else:
         run("benchmarks.timing")
+    run("benchmarks.projection", *(["--measure"] if measure else []))
 
 
 if __name__ == "__main__":

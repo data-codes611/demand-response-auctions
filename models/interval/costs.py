@@ -16,11 +16,11 @@ from models.paths import NATIVE
 
 dll = C.CDLL(str(NATIVE / ("costs.dll" if os.name == "nt" else "costs.so")))
 word = C.c_int64
-dll.costs_with_locations.argtypes = [C.POINTER(word), C.POINTER(word)]
+dll.costs_with_locations.argtypes = [C.POINTER(word), C.POINTER(word), C.c_int]
 dll.costs_with_locations.restype = C.c_int
 
 
-def solve(b, z, q, raw=False, locations=None, allowed=None):
+def solve(b, z, q, raw=False, locations=None, allowed=None, mode=3):
     g = Geometry(b, z)
     hi = b.x.R
     lo = g.lb
@@ -58,7 +58,7 @@ def solve(b, z, q, raw=False, locations=None, allowed=None):
             data.extend((key[0], v, *key[1:]))
     delta = hi - lo + 1
     out = (word * (2 + 8 * delta))()
-    status = dll.costs_with_locations((word * len(data)).from_buffer(data), out)
+    status = dll.costs_with_locations((word * len(data)).from_buffer(data), out, mode)
     if status != 0:
         raise OverflowError((b.x.e, status))
     steps = []
